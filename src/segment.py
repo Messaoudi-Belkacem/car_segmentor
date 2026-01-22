@@ -5,7 +5,8 @@ from typing import List, Tuple, Optional, Union
 import numpy as np
 import torch
 import cv2
-from segment_anything import sam_model_registry, SamPredictor
+from sam2.build_sam import build_sam2
+from sam2.sam2_image_predictor import SAM2ImagePredictor
 from PIL import Image
 
 from .car_detector import CarDetector
@@ -18,7 +19,7 @@ class CarSegmentor:
     def __init__(
         self,
         sam_checkpoint: str,
-        sam_model_type: str = "vit_h",
+        sam_config: str,
         yolo_model: str = "yolov8n.pt",
         device: Optional[str] = None
     ):
@@ -26,8 +27,8 @@ class CarSegmentor:
         Initialize car segmentor
         
         Args:
-            sam_checkpoint: Path to SAM checkpoint file
-            sam_model_type: SAM model type ("vit_h", "vit_l", or "vit_b")
+            sam_checkpoint: Path to SAM 2 checkpoint file
+            sam_config: SAM 2 config name (e.g., "sam2_hiera_l.yaml")
             yolo_model: YOLO model name
             device: Device to use ("cuda" or "cpu")
         """
@@ -36,10 +37,9 @@ class CarSegmentor:
         else:
             self.device = device
         
-        print(f"Loading SAM model ({sam_model_type}) on {self.device}...")
-        sam = sam_model_registry[sam_model_type](checkpoint=sam_checkpoint)
-        sam.to(device=self.device)
-        self.predictor = SamPredictor(sam)
+        print(f"Loading SAM 2 model on {self.device}...")
+        sam2_model = build_sam2(sam_config, sam_checkpoint, device=self.device)
+        self.predictor = SAM2ImagePredictor(sam2_model)
         
         print("Loading YOLO model...")
         self.car_detector = CarDetector(model_name=yolo_model)

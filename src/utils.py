@@ -45,12 +45,12 @@ def visualize_results(
     plt.show()
 
 
-def download_sam_checkpoint(model_type: str = "vit_h", save_dir: str = "models"):
+def download_sam2_checkpoint(model_size: str = "large", save_dir: str = "models"):
     """
-    Download SAM checkpoint
+    Download SAM 2 checkpoint
     
     Args:
-        model_type: Model type ("vit_h", "vit_l", or "vit_b")
+        model_size: Model size ("tiny", "small", "base_plus", "large")
         save_dir: Directory to save checkpoint
     """
     import os
@@ -58,25 +58,33 @@ def download_sam_checkpoint(model_type: str = "vit_h", save_dir: str = "models")
     from pathlib import Path
     
     urls = {
-        "vit_h": "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth",
-        "vit_l": "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_l_0b3195.pth",
-        "vit_b": "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth"
+        "tiny": "https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_tiny.pt",
+        "small": "https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_small.pt",
+        "base_plus": "https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_base_plus.pt",
+        "large": "https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt"
     }
     
-    if model_type not in urls:
-        raise ValueError(f"Invalid model type. Choose from: {list(urls.keys())}")
+    configs = {
+        "tiny": "sam2_hiera_t.yaml",
+        "small": "sam2_hiera_s.yaml",
+        "base_plus": "sam2_hiera_b+.yaml",
+        "large": "sam2_hiera_l.yaml"
+    }
+    
+    if model_size not in urls:
+        raise ValueError(f"Invalid model size. Choose from: {list(urls.keys())}")
     
     Path(save_dir).mkdir(parents=True, exist_ok=True)
     
-    filename = urls[model_type].split("/")[-1]
+    filename = urls[model_size].split("/")[-1]
     save_path = os.path.join(save_dir, filename)
     
     if os.path.exists(save_path):
         print(f"Checkpoint already exists: {save_path}")
-        return save_path
+        return save_path, configs[model_size]
     
-    print(f"Downloading {model_type} checkpoint...")
-    urllib.request.urlretrieve(urls[model_type], save_path)
+    print(f"Downloading SAM 2 {model_size} checkpoint...")
+    urllib.request.urlretrieve(urls[model_size], save_path)
     print(f"Downloaded to: {save_path}")
     
-    return save_path
+    return save_path, configs[model_size]

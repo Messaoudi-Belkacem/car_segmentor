@@ -1,9 +1,9 @@
 torch
 torchvision
-segment-anything
 opencv-python
 pillow
 numpy
 matplotlib
 ultralytics
 tqdm
+sam2
